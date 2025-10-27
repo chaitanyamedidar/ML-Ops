@@ -1,0 +1,49 @@
+version: '3.8'
+
+services:
+  # Proxy Server Service
+  proxy:
+    build:
+      context: .
+      dockerfile: Dockerfile.proxy
+    container_name: car-price-proxy
+    ports:
+      - "5000:5000"
+    environment:
+      - NODE_ENV=production
+      - DATABRICKS_HOST=${DATABRICKS_HOST}
+      - DATABRICKS_TOKEN=${DATABRICKS_TOKEN}
+      - DATABRICKS_URL=${DATABRICKS_URL}
+    restart: unless-stopped
+    networks:
+      - app-network
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:5000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # React Frontend Service
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: car-price-frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - proxy
+    restart: unless-stopped
+    networks:
+      - app-network
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:80"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+networks:
+  app-network:
+    driver: bridge

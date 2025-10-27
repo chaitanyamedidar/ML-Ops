@@ -1,0 +1,96 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: car-price-deployment
+  namespace: mlops
+  labels:
+    app: car-price-predictor
+    version: v1
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: car-price-predictor
+  template:
+    metadata:
+      labels:
+        app: car-price-predictor
+        version: v1
+    spec:
+      containers:
+      - name: car-price-api
+        image: your-registry.com/car-price-predictor:latest
+        ports:
+        - containerPort: 5000
+          name: http
+        env:
+        - name: MLFLOW_TRACKING_URI
+          valueFrom:
+            configMapKeyRef:
+              name: mlops-config
+              key: mlflow_tracking_uri
+        - name: DATABRICKS_HOST
+          valueFrom:
+            secretKeyRef:
+              name: databricks-secret
+              key: host
+        - name: DATABRICKS_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: databricks-secret
+              key: token
+        - name: MLFLOW_MODEL_NAME
+          value: "used_car_price_predictor"
+        - name: MODEL_PORT
+          value: "5000"
+        - name: ENVIRONMENT
+          value: "production"
+        resources:
+          requests:
+            memory: "512Mi"
+            cpu: "250m"
+          limits:
+            memory: "1Gi"
+            cpu: "500m"
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 5000
+          initialDelaySeconds: 30
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 5000
+          initialDelaySeconds: 20
+          periodSeconds: 5
+          timeoutSeconds: 3
+          failureThreshold: 3
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: car-price-hpa
+  namespace: mlops
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: car-price-deployment
+  minReplicas: 2
+  maxReplicas: 10
+  metrics:
+  - type: Resource
+    resource:
+      name: cpu
+      target:
+        type: Utilization
+        averageUtilization: 70
+  - type: Resource
+    resource:
+      name: memory
+      target:
+        type: Utilization
+        averageUtilization: 80

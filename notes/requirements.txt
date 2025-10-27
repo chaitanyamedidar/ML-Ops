@@ -1,0 +1,80 @@
+# Core ML Libraries
+numpy==1.24.3
+pandas==2.0.3
+scikit-learn==1.3.0
+scipy==1.11.1
+xgboost==2.0.0
+lightgbm==4.1.0
+
+# MLflow and Databricks
+mlflow==2.8.1
+databricks-cli==0.18.0
+databricks-feature-store==0.16.0
+azureml-mlflow==1.53.0
+
+# Data Visualization
+matplotlib==3.7.2
+seaborn==0.12.2
+plotly==5.16.1
+
+# Model Serving
+flask==2.3.3
+fastapi==0.103.1
+uvicorn==0.23.2
+gunicorn==21.2.0
+pydantic==2.3.0
+
+# Cloud SDKs
+azure-storage-blob==12.17.0
+boto3==1.28.25
+google-cloud-storage==2.10.0
+
+# Monitoring and Logging
+prometheus-client==0.17.1
+python-json-logger==2.0.7
+
+# Testing
+pytest==7.4.0
+pytest-cov==4.1.0
+pytest-mock==3.11.1
+
+# Code Quality
+black==23.7.0
+flake8==6.1.0
+pylint==2.17.5
+mypy==1.5.1
+
+# Utilities
+python-dotenv==1.0.0
+pyyaml==6.0.1
+requests==2.31.0
+joblib==1.3.2
+click==8.1.7
+
+# Kubernetes Client
+kubernetes==27.2.0
+
+# Docker SDK
+docker==6.1.3
+
+# Data Processing
+openpyml==3.1.2
+xlrd==2.0.1
+
+# Feature Engineering
+category-encoders==2.6.2
+imbalanced-learn==0.11.0
+
+# Model Explainability
+shap==0.42.1
+lime==0.2.0.1
+
+# Hyperparameter Tuning
+optuna==3.3.0
+hyperopt==0.2.7
+
+# Version Control for Data
+dvc==3.22.0
+
+# API Documentation
+flasgger==0.9.7.1

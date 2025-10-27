@@ -1,0 +1,32 @@
+version: '3.8'
+
+services:
+  car-price-api:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    container_name: car-price-predictor
+    ports:
+      - "5000:5000"
+    environment:
+      - MLFLOW_TRACKING_URI=${MLFLOW_TRACKING_URI}
+      - DATABRICKS_HOST=${DATABRICKS_HOST}
+      - DATABRICKS_TOKEN=${DATABRICKS_TOKEN}
+      - MLFLOW_MODEL_NAME=${MLFLOW_MODEL_NAME}
+      - MODEL_PORT=5000
+      - ENVIRONMENT=production
+    env_file:
+      - ../.env
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    networks:
+      - mlops-network
+
+networks:
+  mlops-network:
+    driver: bridge

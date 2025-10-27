@@ -1,0 +1,20 @@
+# Dockerfile for Proxy Server
+FROM node:18-alpine
+
+WORKDIR /app
+
+# Copy package files
+COPY package*.json ./
+
+# Install dependencies
+RUN npm install --production
+
+# Copy proxy server code
+COPY proxy-server.js .
+COPY .env .
+
+# Expose proxy port
+EXPOSE 5000
+
+# Start proxy server
+CMD ["node", "proxy-server.js"]

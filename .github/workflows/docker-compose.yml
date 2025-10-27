@@ -1,0 +1,49 @@
+name: Docker Compose CI
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  docker-compose-test:
+    name: Test with Docker Compose
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Create .env file
+      run: |
+        echo "DATABRICKS_HOST=${{ secrets.DATABRICKS_HOST }}" >> .env
+        echo "DATABRICKS_TOKEN=${{ secrets.DATABRICKS_TOKEN }}" >> .env
+        echo "DATABRICKS_URL=${{ secrets.DATABRICKS_URL }}" >> .env
+
+    - name: Build Docker images
+      run: docker-compose build
+
+    - name: Start services
+      run: docker-compose up -d
+
+    - name: Wait for services to be ready
+      run: |
+        sleep 30
+        docker-compose ps
+
+    - name: Test proxy health endpoint
+      run: |
+        curl -f http://localhost:5000/health || exit 1
+
+    - name: Test frontend
+      run: |
+        curl -f http://localhost:80 || exit 1
+
+    - name: Show logs
+      if: always()
+      run: docker-compose logs
+
+    - name: Stop services
+      if: always()
+      run: docker-compose down

@@ -1,0 +1,85 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: car-price-proxy
+  namespace: default
+  labels:
+    app: car-price-proxy
+    tier: backend
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: car-price-proxy
+  template:
+    metadata:
+      labels:
+        app: car-price-proxy
+        tier: backend
+    spec:
+      containers:
+      - name: proxy
+        image: mlops-proxy:latest
+        imagePullPolicy: Never
+        ports:
+        - containerPort: 5000
+          name: http
+          protocol: TCP
+        env:
+        - name: NODE_ENV
+          value: "production"
+        - name: DATABRICKS_HOST
+          valueFrom:
+            secretKeyRef:
+              name: databricks-credentials
+              key: DATABRICKS_HOST
+        - name: DATABRICKS_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: databricks-credentials
+              key: DATABRICKS_TOKEN
+        - name: DATABRICKS_URL
+          valueFrom:
+            secretKeyRef:
+              name: databricks-credentials
+              key: DATABRICKS_URL
+        resources:
+          requests:
+            memory: "128Mi"
+            cpu: "100m"
+          limits:
+            memory: "256Mi"
+            cpu: "200m"
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 5000
+          initialDelaySeconds: 30
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 5000
+          initialDelaySeconds: 10
+          periodSeconds: 5
+          timeoutSeconds: 3
+          failureThreshold: 3
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: car-price-proxy-service
+  namespace: default
+  labels:
+    app: car-price-proxy
+spec:
+  type: ClusterIP
+  ports:
+  - port: 5000
+    targetPort: 5000
+    protocol: TCP
+    name: http
+  selector:
+    app: car-price-proxy

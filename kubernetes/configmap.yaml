@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: mlops-config
+  namespace: mlops
+data:
+  mlflow_tracking_uri: "databricks"
+  model_name: "used_car_price_predictor"
+  environment: "production"
+  log_level: "INFO"
